@@ -10,11 +10,11 @@ app.use(express.json());
 // ── DB CONFIG ─────────────────────────────────────────────────────────────────
 // Edit these values before running
 const dbConfig = {
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD ,
-  server: process.env.DB_SERVER ,   // e.g. '192.168.1.10'
-  database: process.env.DB_NAME ,     // LOGO DB name
-  port: parseInt(process.env.DB_PORT),
+  user: process.env.DB_USER || 'YOUR_DB_USER',
+  password: process.env.DB_PASSWORD || 'YOUR_DB_PASSWORD',
+  server: process.env.DB_SERVER || 'YOUR_DB_SERVER',   // e.g. '192.168.1.10'
+  database: process.env.DB_NAME || 'YOUR_DB_NAME',     // LOGO DB name
+  port: parseInt(process.env.DB_PORT || '1433'),
   options: {
     encrypt: false,           // set true if using Azure
     trustServerCertificate: true,
@@ -99,20 +99,6 @@ function weekLabel(mondayStr) {
 }
 
 // ── /api/finansal-durum ───────────────────────────────────────────────────────
-//
-// Tüm satırlar DV_025_01_FINANSALDURUM tablosundan GRUP+DETAY filtresi ile çekilir.
-// Detay drill-down için ayrı tablolar (KASABAKIYE, BNBAKIYE, CEKDOKUM, DBSDOKUM) kullanılır.
-//
-//  Satır                  | GRUP       | DETAY
-//  -----------------------|------------|-----------------------------
-//  Kasalar                | NAKİT      | KASA TOPLAMI
-//  Bankalar               | NAKİT      | BANKA CARİ TOPLAMI
-//  Bekleyen KK Bloke      | ALACAKLAR  | KREDİ KARTI
-//  Müşteri Çekleri        | ALACAKLAR  | BANKADAKİ ÇEKLER + PORTFOYDEKİ ÇEKLER
-//  Müşteri Senetleri      | ALACAKLAR  | BANKADAKİ SENETLER + PORTFOYDEKİ SENETLER
-//  Cari Alacaklar         | ALACAKLAR  | TAHSİL EDİLECEK ALACAKLAR
-//  Ödenecek KK Bloke      | ÖDEMELER   | F.KREDİ KARTI
-//
 app.get('/api/finansal-durum', async (req, res) => {
   try {
     const db = await getPool();
@@ -129,7 +115,6 @@ app.get('/api/finansal-durum', async (req, res) => {
       GROUP BY LTRIM(RTRIM(GRUP)), LTRIM(RTRIM(DETAY))
     `);
 
-    // Kolay erişim için map'e al: "GRUP|DETAY" -> row
     const fd = {};
     for (const r of fdResult.recordset) {
       fd[`${r.GRUP}|${r.DETAY}`] = r;
@@ -137,7 +122,6 @@ app.get('/api/finansal-durum', async (req, res) => {
 
     const get = (grup, detay) => fd[`${grup}|${detay}`] || {};
 
-    // ── Yardımcı: birden fazla DETAY'ı topla ─────────────────────────────────
     const sumRows = (grup, detaylar) => detaylar.reduce((acc, d) => {
       const r = get(grup, d);
       return {
@@ -163,9 +147,7 @@ app.get('/api/finansal-durum', async (req, res) => {
       ORDER BY [HESAP KODU]
     `);
 
-    // 2. BANKALAR — DV_025_01_BNBAKIYE, GROUP BY BANKA KODU+ADI
-    //    Toplam doğrudan BNBAKIYE'den alınır. FINANSALDURUM'daki BANKA CARİ TOPLAMI
-    //    sadece küçük bir alt kümeyi yansıtıyor, gerçek ve doğru kaynak BNBAKIYE'dir.
+    // 2. BANKALAR
     const bankaByBanka = await db.request().query(`
       SELECT
         LTRIM(RTRIM([BANKA KODU])) AS BANKA_KODU,
@@ -177,11 +159,9 @@ app.get('/api/finansal-durum', async (req, res) => {
       ORDER BY LTRIM(RTRIM([BANKA KODU]))
     `);
 
-    // Net toplam (pozitif + negatif tüm hesaplar dahil)
     const bankaTL = bankaByBanka.recordset.reduce((s, r) => s + toNum(r.TOPLAM), 0);
     const bankaTotals = { tl: bankaTL, usd: 0, eur: 0 };
 
-    // Dövizli hesapların işlem değeri
     const bankaDovizResult = await db.request().query(`
       SELECT
         LTRIM(RTRIM(DÖVİZ)) AS DOVIZ,
@@ -196,24 +176,51 @@ app.get('/api/finansal-durum', async (req, res) => {
       if (r.DOVIZ === 'EUR') bankaTotals.eur = toNum(r.TOPLAM);
     }
 
-    // Detay: banka bazında gruplandırılmış liste (görseldeki gibi)
     const bankaDetailResult = bankaByBanka;
 
-    // 3. BEKLEYEN KK BLOKE — ALACAKLAR / KREDİ KARTI
+    // 3. BEKLEYEN KK BLOKE
     const bekleyenKK = sumRows('ALACAKLAR', ['KREDİ KARTI']);
 
     const bekleyenKKDetail = await db.request().query(`
-      SELECT
-        LTRIM(RTRIM([HESAP ADI]))  AS AD,
-        LTRIM(RTRIM([HESAP KODU])) AS KOD,
-        [BAKİYE(TL)]  AS BAKIYE_TL
-      FROM DV_025_01_FINANSALDURUM
-      WHERE LTRIM(RTRIM(GRUP))  = 'ALACAKLAR'
-        AND LTRIM(RTRIM(DETAY)) = 'KREDİ KARTI'
-      ORDER BY [HESAP KODU]
+      SELECT 
+        B.KOD,
+        B.AD,
+        ISNULL(SUM(F.[BAKİYE(TL)]), 0) AS BAKIYE_TL
+      FROM (
+        SELECT '01' AS KOD, 'AKBANK' AS AD UNION ALL
+        SELECT '02', 'FİNANSBANK' UNION ALL
+        SELECT '03', 'GARANTİ' UNION ALL
+        SELECT '04', 'İŞBANKASI' UNION ALL
+        SELECT '05', 'YAPIKREDI' UNION ALL
+        SELECT '06', 'ZİRAAT BANKASI' UNION ALL
+        SELECT '07', 'HALKBANKASI' UNION ALL
+        SELECT '99', 'PAY TR'
+      ) B
+      LEFT JOIN DV_025_01_FINANSALDURUM F ON 
+        LTRIM(RTRIM(F.GRUP)) = 'ALACAKLAR' AND 
+        LTRIM(RTRIM(F.DETAY)) = 'KREDİ KARTI' AND
+        (
+          F.[HESAP KODU] LIKE B.KOD + '%' OR 
+          F.[HESAP ADI] LIKE '%' + B.AD + '%' OR
+          (B.KOD = '99' AND (F.[HESAP ADI] LIKE '%PAYTR%' OR F.[HESAP ADI] LIKE '%PAY TR%'))
+        )
+      GROUP BY B.KOD, B.AD
+      ORDER BY B.KOD
     `);
 
-    // 4. MÜŞTERİ ÇEKLERİ — BANKADAKİ ÇEKLER + PORTFOYDEKİ ÇEKLER
+    const kkAylikDetail = await db.request().query(`
+      SELECT
+        YEAR(VADE)   AS YIL,
+        MONTH(VADE)  AS AY,
+        SUM(TKALAN)  AS TUTAR,
+        COUNT(*)     AS ADET
+      FROM DV_025_01_CRDTPAYTABDTL
+      WHERE TKALAN > 0
+      GROUP BY YEAR(VADE), MONTH(VADE)
+      ORDER BY YIL, AY
+    `);
+
+    // 4. MÜŞTERİ ÇEKLERİ
     const cekTotals = sumRows('ALACAKLAR', ['BANKADAKİ ÇEKLER', 'PORTFOYDEKİ ÇEKLER']);
 
     const cekDetailResult = await db.request().query(`
@@ -229,7 +236,7 @@ app.get('/api/finansal-durum', async (req, res) => {
       ORDER BY VADE DESC
     `);
 
-    // 5. MÜŞTERİ SENETLERİ — BANKADAKİ SENETLER + PORTFOYDEKİ SENETLER
+    // 5. MÜŞTERİ SENETLERİ
     const senetTotals = sumRows('ALACAKLAR', ['BANKADAKİ SENETLER', 'PORTFOYDEKİ SENETLER']);
 
     const senetDetailResult = await db.request().query(`
@@ -244,7 +251,7 @@ app.get('/api/finansal-durum', async (req, res) => {
       ORDER BY VADE DESC
     `);
 
-    // 6. CARİ ALACAKLAR — ALACAKLAR / TAHSİL EDİLECEK ALACAKLAR
+    // 6. CARİ ALACAKLAR
     const cariTotals = sumRows('ALACAKLAR', ['TAHSİL EDİLECEK ALACAKLAR']);
 
     const cariDetailResult = await db.request().query(`
@@ -260,16 +267,50 @@ app.get('/api/finansal-durum', async (req, res) => {
     // 7. ÖDENECEK KK BLOKE — ÖDEMELER / F.KREDİ KARTI
     const odenecekKK = sumRows('ÖDEMELER', ['F.KREDİ KARTI']);
 
+    // [GÜNCELLEME]: Test ettiğimiz ve %100 doğru verileri getiren mizan (MUHBAKIYE) entegrasyonu
     const odenecekKKDetail = await db.request().query(`
-      SELECT
-        LTRIM(RTRIM([HESAP ADI]))  AS AD,
-        LTRIM(RTRIM([HESAP KODU])) AS KOD,
-        [BAKİYE(TL)] AS BAKIYE_TL
-      FROM DV_025_01_FINANSALDURUM
-      WHERE LTRIM(RTRIM(GRUP))  = 'ÖDEMELER'
-        AND LTRIM(RTRIM(DETAY)) = 'F.KREDİ KARTI'
-      ORDER BY [HESAP KODU]
+      SELECT 
+        B.KOD,
+        B.AD,
+        ISNULL(SUM(M.ALACAK - M.BORÇ), 0) AS BAKIYE_TL
+      FROM (
+        SELECT '01' AS KOD, 'AKBANK' AS AD UNION ALL
+        SELECT '02', 'FİNANSBANK' UNION ALL
+        SELECT '03', 'GARANTİ' UNION ALL
+        SELECT '04', 'İŞBANKASI' UNION ALL
+        SELECT '05', 'YAPIKREDI' UNION ALL
+        SELECT '06', 'ZİRAAT BANKASI' UNION ALL
+        SELECT '07', 'HALKBANKASI' UNION ALL
+        SELECT '99', 'PAY TR'
+      ) B
+      LEFT JOIN DV_025_01_MUHBAKIYE M ON 
+        (
+          M.[MUHASEBE ADI] LIKE '%' + REPLACE(B.AD, ' BANKASI', '') + '%'
+          OR M.[MUHASEBE KOD] LIKE '300.' + B.KOD + '%'
+          OR M.[MUHASEBE KOD] LIKE '309.' + B.KOD + '%'
+          OR (B.KOD = '99' AND (M.[MUHASEBE ADI] LIKE '%PAYTR%' OR M.[MUHASEBE ADI] LIKE '%PAY TR%'))
+        )
+        AND (M.ALACAK > M.BORÇ)
+      GROUP BY B.KOD, B.AD
+      ORDER BY B.KOD
     `);
+
+    let odenecekKKAylikDetail;
+    try {
+      odenecekKKAylikDetail = await db.request().query(`
+        SELECT
+          YEAR(VADE)   AS YIL,
+          MONTH(VADE)  AS AY,
+          SUM(TKALAN)  AS TUTAR,
+          COUNT(*)     AS ADET
+        FROM DV_025_01_CRDTPAYTABDTL
+        WHERE TKALAN > 0
+        GROUP BY YEAR(VADE), MONTH(VADE)
+        ORDER BY YIL, AY
+      `);
+    } catch(e) {
+      odenecekKKAylikDetail = { recordset: [] };
+    }
 
     // ── Build response ────────────────────────────────────────────────────────
     res.json({
@@ -316,6 +357,14 @@ app.get('/api/finansal-durum', async (req, res) => {
             alt: r.KOD,
             bakiye: toNum(r.BAKIYE_TL),
           })),
+          kkAylik: (() => {
+            return kkAylikDetail.recordset.map(r => ({
+              key:    `${r.YIL}-${String(r.AY).padStart(2,'0')}`,
+              label:  `${MONTHS_TR[r.AY-1]} ${r.YIL}`,
+              tutar:  toNum(r.TUTAR),
+              adet:   r.ADET,
+            }));
+          })(),
         },
         {
           key: 'musteriCekleri',
@@ -377,8 +426,8 @@ app.get('/api/finansal-durum', async (req, res) => {
           key: 'odenecekKK',
           label: 'Ödenecek KK Bloke',
           group: 'odeme',
-          total_tl: odenecekKK.tl,
-          yerel_tl: odenecekKK.tl,
+          total_tl: Math.abs(odenecekKK.tl),
+          yerel_tl: Math.abs(odenecekKK.tl),
           usd: null,
           eur: null,
           details: odenecekKKDetail.recordset.map(r => ({
@@ -386,6 +435,14 @@ app.get('/api/finansal-durum', async (req, res) => {
             alt: r.KOD,
             bakiye: toNum(r.BAKIYE_TL),
           })),
+          kkAylik: (() => {
+            return odenecekKKAylikDetail.recordset.map(r => ({
+              key:    `${r.YIL}-${String(r.AY).padStart(2,'0')}`,
+              label:  `${MONTHS_TR[r.AY-1]} ${r.YIL}`,
+              tutar:  toNum(r.TUTAR),
+              adet:   r.ADET,
+            }));
+          })(),
         },
       ],
     });
@@ -396,14 +453,6 @@ app.get('/api/finansal-durum', async (req, res) => {
 });
 
 // ── /api/borclar ──────────────────────────────────────────────────────────────
-//
-//  Satır                  | GRUP       | DETAY
-//  -----------------------|------------|-----------------------------
-//  Cari Borçlar           | ÖDEMELER   | ÖDENECEK BORÇLAR
-//  Ödenecek Çekler        | ÖDEMELER   | KENDİ ÇEKİMİZ
-//  Ödenecek Senetler      | ÖDEMELER   | (varsa ÖDENECEK SENETLER)
-//  Ödenecek KK Bloke      | ÖDEMELER   | F.KREDİ KARTI
-//
 app.get('/api/borclar', async (req, res) => {
   try {
     const db = await getPool();
@@ -412,9 +461,9 @@ app.get('/api/borclar', async (req, res) => {
       SELECT
         LTRIM(RTRIM(GRUP))  AS GRUP,
         LTRIM(RTRIM(DETAY)) AS DETAY,
-        SUM([BAKİYE(TL)])   AS TOPLAM_TL,
-        SUM([BAKİYE(USD)])  AS TOPLAM_USD,
-        SUM([BAKİYE(EUR)])  AS TOPLAM_EUR
+        ABS(SUM([BAKİYE(TL)]))   AS TOPLAM_TL,
+        ABS(SUM([BAKİYE(USD)]))  AS TOPLAM_USD,
+        ABS(SUM([BAKİYE(EUR)]))  AS TOPLAM_EUR
       FROM DV_025_01_FINANSALDURUM
       WHERE LTRIM(RTRIM(GRUP)) = 'ÖDEMELER'
       GROUP BY LTRIM(RTRIM(GRUP)), LTRIM(RTRIM(DETAY))
@@ -430,7 +479,6 @@ app.get('/api/borclar', async (req, res) => {
       return { tl: toNum(r.TOPLAM_TL), usd: toNum(r.TOPLAM_USD), eur: toNum(r.TOPLAM_EUR) };
     };
 
-    // Cari borçlar detayı — MUHBAKIYE, 120/320/329/336/361 hesapları, alacak>borç olanlar
     const cariDetailResult = await db.request().query(`
       SELECT TOP 200
         LTRIM(RTRIM([MUHASEBE KOD])) AS KOD,
@@ -442,7 +490,6 @@ app.get('/api/borclar', async (req, res) => {
       ORDER BY (ALACAK - BORÇ) DESC
     `);
 
-    // Ödenecek çekler detayı — KENDİ ÇEKİMİZ (BORÇLU=kendi firmamız)
     const cekDetailResult = await db.request().query(`
       SELECT TOP 200
         LTRIM(RTRIM(BORÇLU))    AS AD,
@@ -454,7 +501,6 @@ app.get('/api/borclar', async (req, res) => {
       ORDER BY VADE ASC
     `);
 
-    // Ödenecek senetler detayı
     const senetDetailResult = await db.request().query(`
       SELECT TOP 200
         LTRIM(RTRIM(BORÇLU))    AS AD,
@@ -466,21 +512,37 @@ app.get('/api/borclar', async (req, res) => {
       ORDER BY VADE ASC
     `);
 
-    // Ödenecek KK detayı
+    // [GÜNCELLEME]: Borçlar tablosundaki KK kırılımı da aynı mizan entegrasyonu mimarisine geçirildi
     const kkDetailResult = await db.request().query(`
-      SELECT
-        LTRIM(RTRIM([HESAP ADI]))  AS AD,
-        LTRIM(RTRIM([HESAP KODU])) AS KOD,
-        [BAKİYE(TL)] AS BAKIYE_TL
-      FROM DV_025_01_FINANSALDURUM
-      WHERE LTRIM(RTRIM(GRUP))  = 'ÖDEMELER'
-        AND LTRIM(RTRIM(DETAY)) = 'F.KREDİ KARTI'
-      ORDER BY [HESAP KODU]
+      SELECT 
+        B.KOD,
+        B.AD,
+        ISNULL(SUM(M.ALACAK - M.BORÇ), 0) AS BAKIYE_TL
+      FROM (
+        SELECT '01' AS KOD, 'AKBANK' AS AD UNION ALL
+        SELECT '02', 'FİNANSBANK' UNION ALL
+        SELECT '03', 'GARANTİ' UNION ALL
+        SELECT '04', 'İŞBANKASI' UNION ALL
+        SELECT '05', 'YAPIKREDI' UNION ALL
+        SELECT '06', 'ZİRAAT BANKASI' UNION ALL
+        SELECT '07', 'HALKBANKASI' UNION ALL
+        SELECT '99', 'PAY TR'
+      ) B
+      LEFT JOIN DV_025_01_MUHBAKIYE M ON 
+        (
+          M.[MUHASEBE ADI] LIKE '%' + REPLACE(B.AD, ' BANKASI', '') + '%'
+          OR M.[MUHASEBE KOD] LIKE '300.' + B.KOD + '%'
+          OR M.[MUHASEBE KOD] LIKE '309.' + B.KOD + '%'
+          OR (B.KOD = '99' AND (M.[MUHASEBE ADI] LIKE '%PAYTR%' OR M.[MUHASEBE ADI] LIKE '%PAY TR%'))
+        )
+        AND (M.ALACAK > M.BORÇ)
+      GROUP BY B.KOD, B.AD
+      ORDER BY B.KOD
     `);
 
     const cariBorclar = g('ÖDENECEK BORÇLAR');
     const odenecekCek = g('KENDİ ÇEKİMİZ');
-    const odenecekSenet = g('KENDİ SENETİMİZ');  // boş gelebilir
+    const odenecekSenet = g('KENDİ SENETİMİZ');
     const odenecekKK = g('F.KREDİ KARTI');
 
     res.json({
@@ -515,7 +577,7 @@ app.get('/api/borclar', async (req, res) => {
               bakiye: toNum(r.TUTAR),
               tur:   'ÇEK',
               vade:  toTRDate(r.VADE),
-              valor: valorStr ? toTRDate(valorStr) : null,
+              valor: valorStr ? toTRDate(valorStr) : null
             };
           }),
         },
@@ -535,7 +597,7 @@ app.get('/api/borclar', async (req, res) => {
               bakiye: toNum(r.TUTAR),
               tur:   'SENET',
               vade:  toTRDate(r.VADE),
-              valor: valorStr ? toTRDate(valorStr) : null,
+              valor: valorStr ? toTRDate(valorStr) : null
             };
           }),
         },
@@ -562,19 +624,11 @@ app.get('/api/borclar', async (req, res) => {
 
 
 // ── /api/nakit-akisi ──────────────────────────────────────────────────────────
-//
-// Çek ve Senet tablosundan bugünden itibaren:
-//   - Aylık bazda tahsile verilmiş çek/senet tutarları
-//   - Haftalık bazda tahsile verilmiş çek/senet tutarları
-// CURRSTAT = 4 → Tahsile Verildi (aktif)
-//
 app.get('/api/nakit-akisi', async (req, res) => {
   try {
     const db = await getPool();
-
     const today = new Date().toISOString().slice(0, 10);
 
-    // ── Ham veri: CURRSTAT 3 (Portföy) ve 4 (Tahsilde) ──────────────────────
     const rawResult = await db.request().query(`
       SELECT
         LTRIM(RTRIM(TÜR))     AS TUR,
@@ -590,7 +644,37 @@ app.get('/api/nakit-akisi', async (req, res) => {
       ORDER BY VADE ASC
     `);
 
-    // ── Alarm: Portföyde, vadesine ≤ 2 iş günü kalan ────────────────────────
+    let kkResult = { recordset: [] };
+    try {
+      kkResult = await db.request().query(`
+        SELECT
+          LTRIM(RTRIM([BANKA ADI])) AS BANKA,
+          LTRIM(RTRIM(KKOD))        AS HESAP,
+          VADE                       AS VADE,
+          TTUT                       AS TUTAR,
+          TKALAN                     AS KALAN,
+          LTRIM(RTRIM(VADEFLT))      AS DURUM
+        FROM DV_025_01_CRDTPAYTABDTL
+        WHERE VADE >= CAST(GETDATE() AS DATE)
+          AND TKALAN > 0
+        ORDER BY VADE ASC
+      `);
+    } catch(e) {
+      console.warn('CRDTPAYTABDTL erişilemedi, FINANSALDURUM kullanılıyor:', e.message);
+      kkResult = await db.request().query(`
+        SELECT
+          LTRIM(RTRIM([HESAP ADI]))  AS BANKA,
+          LTRIM(RTRIM([HESAP KODU])) AS HESAP,
+          GETDATE()                   AS VADE,
+          ABS([BAKİYE(TL)])           AS TUTAR,
+          'Bloke'                     AS DURUM
+        FROM DV_025_01_FINANSALDURUM
+        WHERE LTRIM(RTRIM(GRUP))  = 'ALACAKLAR'
+          AND LTRIM(RTRIM(DETAY)) = 'KREDİ KARTI'
+          AND [BAKİYE(TL)] > 0
+      `);
+    }
+
     const alarms = [];
     const twoDaysLater = new Date(today);
     twoDaysLater.setDate(twoDaysLater.getDate() + 2);
@@ -611,28 +695,23 @@ app.get('/api/nakit-akisi', async (req, res) => {
       }
     }
 
-    // ── Gruplayıcı (aylık ve haftalık) ───────────────────────────────────────
-    // effectiveDate: Tahsilde → nextWorkday(VADE), Portföyde → VADE (ham)
-    function buildGroups(records, tur, groupBy /* 'month' | 'week' */) {
+    function buildGroups(records, tur, groupBy) {
       const map = {};
       for (const r of records) {
         if (r.TUR !== tur) continue;
         const vadeStr = new Date(r.VADE).toISOString().slice(0, 10);
 
-        // Efektif giriş tarihi (valör süreci)
-        // Çek: vade + 1 iş günü, Senet: vade + 2 iş günü
         let effDate = vadeStr;
         if (r.CURRSTAT === 4) {
-          effDate = nextWorkday(vadeStr);               // Çek: +1 iş günü
+          effDate = nextWorkday(vadeStr);
           if (r.TUR === 'SENET') {
-            effDate = nextWorkday(effDate);             // Senet: +1 daha = +2 iş günü toplam
+            effDate = nextWorkday(effDate);
           }
         }
 
         let key, label, bas, bit;
         if (groupBy === 'month') {
-          const d = new Date(effDate);
-          key   = effDate.slice(0, 7);           // "2026-05"
+          key   = effDate.slice(0, 7);
           label = monthLabel(effDate);
           bas   = null; bit = null;
         } else {
@@ -655,7 +734,6 @@ app.get('/api/nakit-akisi', async (req, res) => {
 
     const rows = rawResult.recordset;
 
-    // Detay listesi: her çek/senet için vade + valör tarihi
     const detayList = rows.map(r => {
       const vadeStr = new Date(r.VADE).toISOString().slice(0, 10);
       let valorStr = vadeStr;
@@ -676,17 +754,54 @@ app.get('/api/nakit-akisi', async (req, res) => {
       };
     });
 
+    function buildKKGroups(kkRows, groupBy) {
+      const map = {};
+      for (const r of kkRows) {
+        if (!r.VADE || !r.TUTAR) continue;
+        const vadeStr = new Date(r.VADE).toISOString().slice(0, 10);
+        let key, label, bas, bit;
+        if (groupBy === 'month') {
+          key   = vadeStr.slice(0, 7);
+          label = monthLabel(vadeStr);
+          bas = null; bit = null;
+        } else {
+          const mon = mondayOf(vadeStr);
+          key   = mon;
+          label = weekLabel(mon);
+          bas   = toTRDate(mon);
+          bit   = toTRDate(sundayOf(mon));
+        }
+        if (!map[key]) map[key] = { key, label, bas, bit, toplam: 0, adet: 0 };
+        map[key].toplam += toNum(r.TUTAR);
+        map[key].adet   += 1;
+      }
+      return Object.values(map).sort((a, b) => a.key.localeCompare(b.key));
+    }
+
+    const kkRows = kkResult.recordset;
+
+    const kkDetayList = kkRows.map(r => ({
+      banka: r.BANKA,
+      hesap: r.HESAP,
+      tutar: toNum(r.KALAN || r.TUTAR),
+      vade:  toTRDate(r.VADE),
+      durum: r.DURUM || 'Bloke',
+    }));
+
     const result = {
       timestamp: new Date().toISOString(),
       alarms,
       detayList,
+      kkDetayList,
       aylik: {
         cek:   buildGroups(rows, 'ÇEK',   'month'),
         senet: buildGroups(rows, 'SENET', 'month'),
+        kk:    buildKKGroups(kkRows, 'month'),
       },
       haftalik: {
         cek:   buildGroups(rows, 'ÇEK',   'week'),
         senet: buildGroups(rows, 'SENET', 'week'),
+        kk:    buildKKGroups(kkRows, 'week'),
       },
     };
 
@@ -698,19 +813,7 @@ app.get('/api/nakit-akisi', async (req, res) => {
 });
 
 
-
 // ── /api/sezonsal ─────────────────────────────────────────────────────────────
-//
-// DV_025_01_CLHAREKET tablosundan 2025 ve 2026 yılları için
-// aylık ve çeyreklik nakit akışı karşılaştırması
-//
-// Tahsilat Girişleri (ALACAK sütunu):
-//   Çek Girişi, Senet Girişi, Kredi Kartı Fişi, Gelen Havaleler, Nakit Tahsilat
-//
-// Ödeme Çıkışları (BORÇ sütunu):
-//   Toptan Satış Faturası, Gönderilen Havaleler, Diğer/Borç Dekontu,
-//   Perakende Satış Faturası, Nakit Ödeme, Kredi Kartı İade Fişi
-//
 app.get('/api/sezonsal', async (req, res) => {
   try {
     const db = await getPool();
@@ -727,13 +830,11 @@ app.get('/api/sezonsal', async (req, res) => {
       FROM DV_025_01_CLHAREKET
       WHERE YEAR([TARİH]) IN (2025, 2026)
         AND (
-          -- Tahsilat girişleri
           (LTRIM(RTRIM([FATURA TÜRÜ])) IN (
             'Çek Girişi', 'Senet Girişi', 'Kredi Kartı Fişi',
             'Gelen Havaleler', 'Nakit Tahsilat'
           ) AND [ALACAK] > 0)
           OR
-          -- Ödeme çıkışları
           (LTRIM(RTRIM([FATURA TÜRÜ])) IN (
             'Toptan Satış Faturası', 'Perakende Satış Faturası',
             'Gönderilen Havaleler', 'Nakit Ödeme', 'Kredi Kartı İade Fişi'
@@ -748,9 +849,6 @@ app.get('/api/sezonsal', async (req, res) => {
       ORDER BY YIL, AY
     `);
 
-    const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran',
-                       'Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-
     const GIRIS_TURLER = new Set([
       'Çek Girişi','Senet Girişi','Kredi Kartı Fişi',
       'Gelen Havaleler','Nakit Tahsilat'
@@ -761,7 +859,6 @@ app.get('/api/sezonsal', async (req, res) => {
       'Borç Dekontu'
     ]);
 
-    // yil-ay bazında topla
     const map = {};
     for (const r of result.recordset) {
       const k = `${r.YIL}-${String(r.AY).padStart(2,'0')}`;
@@ -860,6 +957,41 @@ app.get('/api/sezonsal', async (req, res) => {
   }
 });
 
+
+// ── /api/ai-tahmin ────────────────────────────────────────────────────────────
+// LSTM tabanlı gelecek ay nakit akışı tahmini
+// ai_module.py'yi child_process ile çağırır; --mock bayrağı API erişimi yoksa devreye girer
+app.get('/api/ai-tahmin', async (req, res) => {
+  const { spawn } = require('child_process');
+  const n = parseInt(req.query.n || '3');
+  const useMock = req.query.mock === '1';
+
+  const args = ['ai_module.py', '--api', `http://localhost:${process.env.PORT || 3001}`, '--n', String(n)];
+  if (useMock) args.push('--mock');
+
+  // Windows'ta 'py', Linux/macOS'ta 'python3' kullan
+  const pyCmd = process.platform === 'win32' ? 'py' : 'python3';
+  const py = spawn(pyCmd, args, { cwd: __dirname });
+
+  let stdout = '';
+  let stderr = '';
+
+  py.stdout.on('data', (d) => { stdout += d.toString(); });
+  py.stderr.on('data', (d) => { stderr += d.toString(); });
+
+  py.on('close', (code) => {
+    if (code !== 0) {
+      console.error('ai_module.py hatası:', stderr);
+      return res.status(500).json({ error: 'AI modül hatası', detail: stderr.slice(0, 500) });
+    }
+    try {
+      const result = JSON.parse(stdout);
+      res.json(result);
+    } catch (e) {
+      res.status(500).json({ error: 'JSON parse hatası', raw: stdout.slice(0, 500) });
+    }
+  });
+});
 
 // ── Health check ──────────────────────────────────────────────────────────────
 app.get('/api/health', async (req, res) => {

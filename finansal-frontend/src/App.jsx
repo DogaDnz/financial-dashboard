@@ -27,12 +27,37 @@ const MOCK_ALACAK = [
     details:[{ad:"Muhasebe (TL)",doviz:"TL",bakiye:154057.24},{ad:"Muhasebe USD Kasası",doviz:"USD",bakiye:6589.3}] },
   { key:"bankalar",         label:"Bankalar",          group:"nakit",  total_tl:17989047,     yerel_tl:17989047,     usd:759.53, eur:6780,
     details:[{ad:"Akbank",alt:"Kod: 01",bakiye:260170.93},{ad:"Finansbank",alt:"Kod: 02",bakiye:3640666.22}] },
-  { key:"bekleyenKK",       label:"Bekleyen KK Bloke", group:"alacak", total_tl:249545294.49, yerel_tl:249545294.49, usd:null, eur:null, details:[] },
+  { key:"bekleyenKK", label:"Bekleyen KK Bloke", group:"alacak", total_tl:249545294.49, yerel_tl:249545294.49, usd:null, eur:null,
+    details:[
+      {ad:"AKBANK",        alt:"01", bakiye:16515269.63},
+      {ad:"FİNANSBANK",   alt:"02", bakiye:22969665.69},
+      {ad:"GARANTİ",       alt:"03", bakiye:60279688.82},
+      {ad:"İŞBANKASI",    alt:"04", bakiye:46359336.10},
+      {ad:"YAPIKREDI",     alt:"05", bakiye:41065727.04},
+      {ad:"ZİRAAT BANKASI",alt:"06", bakiye:73713931.01},
+      {ad:"HALKBANKASI",   alt:"07", bakiye:50136242.72},
+      {ad:"PAY TR",        alt:"99", bakiye:47349.25},
+    ],
+    kkAylik:[
+      {key:"2025-11", label:"Kasım 2025",   tutar:400.00,        adet:1},
+      {key:"2025-12", label:"Aralık 2025",  tutar:3.00,          adet:1},
+      {key:"2026-01", label:"Ocak 2026",    tutar:2.00,          adet:1},
+      {key:"2026-02", label:"Şubat 2026",   tutar:1596.77,       adet:3},
+      {key:"2026-03", label:"Mart 2026",    tutar:359.42,        adet:2},
+      {key:"2026-04", label:"Nisan 2026",   tutar:606644.01,     adet:12},
+      {key:"2026-05", label:"Mayıs 2026",   tutar:17876182.03,   adet:45},
+      {key:"2026-06", label:"Haziran 2026", tutar:51216782.90,   adet:89},
+      {key:"2026-07", label:"Temmuz 2026",  tutar:50722507.51,   adet:78},
+      {key:"2026-08", label:"Ağustos 2026", tutar:43201190.78,   adet:65},
+      {key:"2026-09", label:"Eylül 2026",   tutar:34681558.69,   adet:54},
+      {key:"2026-10", label:"Ekim 2026",    tutar:30909695.01,   adet:48},
+    ],
+  },
   { key:"musteriCekleri",   label:"Müşteri Çekleri",    group:"alacak", total_tl:74449525,     yerel_tl:74449525,     usd:null, eur:null,
     details:[
       {ad:"Topuzoğlu Zirai İlaç",   alt:"Seri: 7814051", bakiye:946000,  vade:"30.04.2026", valor:"04.05.2026", tur:"ÇEK"},
       {ad:"Kardeşler Tarımcılık",   alt:"Seri: 0017621", bakiye:535000,  vade:"30.04.2026", valor:"04.05.2026", tur:"ÇEK"},
-      {ad:"İkizler Tarım Mak.",     alt:"Seri: 0256171", bakiye:250000,  vade:"31.05.2026", valor:"02.06.2026", tur:"ÇEK"},
+      {ad:"İkizler Tarım Mak.",      alt:"Seri: 0256171", bakiye:250000,  vade:"31.05.2026", valor:"02.06.2026", tur:"ÇEK"},
     ] },
   { key:"musteriSenetleri", label:"Müşteri Senetleri", group:"alacak", total_tl:18799800,     yerel_tl:18799800,     usd:null, eur:null,
     details:[
@@ -49,13 +74,13 @@ const MOCK_BORC = [
   { key:"cariBorclar",     label:"Cari Borçlar",       color:"#4A8FD4", total_tl:167788616.97, yerel_tl:167788616.97, usd:null, eur:null,
     details:[
       {ad:"Bolat Makina San. ve Tic. A.Ş.",  alt:"320.90.10.19",   bakiye:32214717.06},
-      {ad:"Hakkı Oral Makina San. ve Tic.",  alt:"320.55.0005",    bakiye:7161299.94},
-      {ad:"HSM Metalurji Metal San.",        alt:"320.42.0108",    bakiye:3157702.31},
-      {ad:"Kokil Metal San. ve Tic. Ltd.",   alt:"320.35.0048",    bakiye:2375025.71},
+      {ad:"Hakkı Oral Makina San. ve Tic.",  alt:"320.55.0005",     bakiye:7161299.94},
+      {ad:"HSM Metalurji Metal San.",         alt:"320.42.0108",     bakiye:3157702.31},
+      {ad:"Kokil Metal San. ve Tic. Ltd.",   alt:"320.35.0048",     bakiye:2375025.71},
       {ad:"Şen Zirai Aletler İml. Ltd.",     alt:"120.04.67.0015", bakiye:11529398.24},
       {ad:"Dervişoğlu Tarım Aletleri",       alt:"120.06.52.0045", bakiye:8722899.77},
       {ad:"Yaşar Andaç",                     alt:"120.06.52.0009", bakiye:5533388.97},
-      {ad:"Halit Beybolat Şahsi Hesap",      alt:"131.006",        bakiye:3761945.30},
+      {ad:"Halit Beybolat Şahsi Hesap",      alt:"131.006",         bakiye:3761945.30},
     ]},
   { key:"odenecekCek",    label:"Ödenecek Çekler",    color:"#E24B4A", total_tl:11649030.05,  yerel_tl:11649030.05,  usd:null, eur:null,
     details:[
@@ -80,7 +105,12 @@ const MOCK_NAKIT = {
   alarms: [
     { tur:"ÇEK",   borclu:"Topuzoğlu Zirai İlaç Ltd.", seri:"7814051", tutar:946000, vade:"30.04.2026", vadeISO:"2026-04-30" },
     { tur:"SENET", borclu:"Kardeşler Tarımcılık",       seri:"0017621", tutar:535000, vade:"30.04.2026", vadeISO:"2026-04-30" },
-    { tur:"ÇEK",   borclu:"İkizler Tarım Mak.",         seri:"0256171", tutar:250000, vade:"01.05.2026", vadeISO:"2026-05-01" },
+    { tur:"ÇEK",   borclu:"İkizler Tarım Mak.",          seri:"0256171", tutar:250000, vade:"01.05.2026", vadeISO:"2026-05-01" },
+  ],
+  kkDetayList: [
+    { banka:"Finansbank",    hesap:"2025-01", tutar:85566.88,   vade:"01.06.2026", durum:"HAZİRAN-2026" },
+    { banka:"Ziraat Bankası",hesap:"2025-02", tutar:1693970.64, vade:"15.06.2026", durum:"HAZİRAN-2026" },
+    { banka:"Halkbankası",   hesap:"2025-03", tutar:65050.00,   vade:"01.07.2026", durum:"TEMMUZ-2026"  },
   ],
   aylik: {
     cek: [
@@ -96,6 +126,10 @@ const MOCK_NAKIT = {
       { key:"2026-07", label:"Temmuz 2026",  toplam:3988000, adet:21, kesinlesecek:3500000, operasyonel:488000  },
       { key:"2026-08", label:"Ağustos 2026", toplam:1809000, adet:11, kesinlesecek:1500000, operasyonel:309000  },
       { key:"2026-09", label:"Eylül 2026",   toplam:1427000, adet:10, kesinlesecek:1200000, operasyonel:227000  },
+    ],
+    kk: [
+      { key:"2026-06", label:"Haziran 2026", toplam:1779537.52, adet:2 },
+      { key:"2026-07", label:"Temmuz 2026",  toplam:65050.00,   adet:1 },
     ],
   },
   haftalik: {
@@ -127,20 +161,27 @@ const MOCK_NAKIT = {
       { key:"2026-07-27", label:"Temmuz 4. Hafta",   bas:"27.07.2026", bit:"2.08.2026",  toplam:350000,   adet:2,  kesinlesecek:350000,   operasyonel:0       },
       { key:"2026-08-03", label:"Ağustos 1. Hafta",  bas:"3.08.2026",  bit:"9.08.2026",  toplam:1889000,  adet:5,  kesinlesecek:1500000,  operasyonel:389000  },
     ],
+    kk: [
+      { key:"2026-06-01", label:"Haziran 1. Hafta",  bas:"1.06.2026",  bit:"7.06.2026",  toplam:85566.88,   adet:1 },
+      { key:"2026-06-15", label:"Haziran 3. Hafta",  bas:"15.06.2026", bit:"21.06.2026", toplam:1693970.64, adet:1 },
+      { key:"2026-06-29", label:"Haziran 5. Hafta",  bas:"29.06.2026", bit:"5.07.2026",  toplam:65050.00,   adet:1 },
+    ],
   },
 };
 
 // ── Merge helper: union of cek+senet by key, sorted ──────────────────────────
 function mergePeriods(rawCek, rawSenet, labelKey) {
-  // Build sorted union of all period keys
+  const safeCek = rawCek || [];
+  const safeSenet = rawSenet || [];
+  
   const keySet = new Map();
-  [...rawCek, ...rawSenet].forEach(r => {
+  [...safeCek, ...safeSenet].forEach(r => {
     if (r && r.key != null) keySet.set(r.key, r);
   });
   const sortedKeys = [...keySet.keys()].sort();
 
-  const cekMap   = Object.fromEntries(rawCek.map(r => [r.key, r]));
-  const senetMap = Object.fromEntries(rawSenet.map(r => [r.key, r]));
+  const cekMap   = Object.fromEntries(safeCek.map(r => [r.key, r]));
+  const senetMap = Object.fromEntries(safeSenet.map(r => [r.key, r]));
 
   const empty = (ref) => ({
     key: ref.key, label: ref.label, bas: ref.bas, bit: ref.bit,
@@ -203,7 +244,7 @@ const MOCK_SEZONSAL = {
 
 
 // ── Bar chart ─────────────────────────────────────────────────────────────────
-function BarChart({ cek, senet, labelKey }) {
+function BarChart({ cek, senet, kk, labelKey, seri = "hepsi" }) {
   const [hovered, setHovered] = useState(null);
 
   const safeCek   = cek   || [];
@@ -249,6 +290,10 @@ function BarChart({ cek, senet, labelKey }) {
           <span style={{ width:12, height:12, borderRadius:3, background:'#378ADD', display:'inline-block' }} />
           <span style={{ color:'var(--text-secondary)', fontWeight:500 }}>Tahsilat (Senet)</span>
         </div>
+        <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:12 }}>
+          <span style={{ width:12, height:12, borderRadius:3, background:'#C84FA0', display:'inline-block' }} />
+          <span style={{ color:'var(--text-secondary)', fontWeight:500 }}>KK Bloke</span>
+        </div>
       </div>
 
       {/* SVG Chart */}
@@ -271,6 +316,8 @@ function BarChart({ cek, senet, labelKey }) {
             const cx    = PAD.left + i * groupW + groupW / 2;
             const cVal  = safeCek[i]?.toplam   || 0;
             const sVal  = safeSenet[i]?.toplam || 0;
+            const safeKK = kk || [];
+            const kkVal  = safeKK[i]?.toplam  || 0;
             const cKesin = safeCek[i]?.kesinlesecek   || 0;
             const cOper  = safeCek[i]?.operasyonel    || 0;
             const sKesin = safeSenet[i]?.kesinlesecek || 0;
@@ -298,6 +345,13 @@ function BarChart({ cek, senet, labelKey }) {
                 <rect x={cx + gap / 2} y={yPos(sVal)} width={barW} height={barHt(sVal)}
                   fill={isHov ? '#5aabff' : '#378ADD'} rx={3}
                   style={{ transition:'fill 0.15s' }} />
+
+                {/* KK Bloke bar (mor) */}
+                {(seri === 'hepsi' || seri === 'kk') && kkVal > 0 && (
+                  <rect x={cx + barW + gap * 1.5} y={yPos(kkVal)} width={barW * 0.8} height={barHt(kkVal)}
+                    fill={isHov ? '#e879f9' : '#C84FA0'} rx={3}
+                    style={{ transition:'fill 0.15s' }} />
+                )}
 
                 {/* X label */}
                 <text x={cx} y={H - PAD.bottom + 16} textAnchor="middle"
@@ -434,9 +488,115 @@ function SingleNakitTable({ title, color, data, labelKey, showDate }) {
   );
 }
 
+
+// ── KK Bloke Nakit Tablosu ────────────────────────────────────────────────────
+function KKNakitTable({ data, kkDetayList, showDate }) {
+  const [expanded, setExpanded] = useState(false);
+  const safeData     = data || [];
+  const totalToplam  = safeData.reduce((s, r) => s + (r.toplam || 0), 0);
+  const totalAdet    = safeData.reduce((s, r) => s + (r.adet   || 0), 0);
+
+  return (
+    <div>
+      <div style={{ fontSize:13, fontWeight:700, color:"#C84FA0", marginBottom:8,
+        display:"flex", alignItems:"center", gap:6, justifyContent:"space-between" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+          <span style={{ width:8, height:8, borderRadius:"50%", background:"#C84FA0", display:"inline-block" }} />
+          KREDİ KARTI BLOKELERI
+        </div>
+        {kkDetayList.length > 0 && (
+          <button onClick={() => setExpanded(!expanded)} style={{
+            fontSize:11, padding:"3px 10px", borderRadius:6,
+            border:"1px solid rgba(200,79,160,0.4)",
+            background: expanded ? "rgba(200,79,160,0.15)" : "transparent",
+            color:"#C84FA0", cursor:"pointer", fontWeight:600,
+          }}>
+            {expanded ? "▲ Detayları Gizle" : "▼ Detayları Göster"} ({kkDetayList.length} kayıt)
+          </button>
+        )}
+      </div>
+
+      {/* Aylık/Haftalık özet tablo */}
+      <div style={{ overflowX:"auto" }}>
+        <table className="tbl" style={{ fontSize:13, minWidth: showDate ? 520 : 380 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign:"left" }}>{showDate ? "Hafta" : "Ay"}</th>
+              {showDate && <th>Tarih</th>}
+              <th>Tutar</th>
+              <th style={{ width:60 }}>Adet</th>
+            </tr>
+          </thead>
+          <tbody>
+            {safeData.map((r, i) => (
+              <tr key={i} style={{ opacity: (r.toplam||0) === 0 ? 0.4 : 1 }}>
+                <td style={{ textAlign:"left", fontWeight:500, fontSize:12 }}>{r.label}</td>
+                {showDate && (
+                  <td style={{ fontSize:11, color:"var(--text-muted)" }}>
+                    {r.bas && r.bit ? `${r.bas} – ${r.bit}` : "–"}
+                  </td>
+                )}
+                <td style={{ color: (r.toplam||0) > 0 ? "#C84FA0" : "var(--text-muted)", fontWeight:700 }}>
+                  {(r.toplam||0) > 0 ? fmtTL(r.toplam) : "—"}
+                </td>
+                <td style={{ color:"var(--text-secondary)" }}>
+                  {(r.adet||0) > 0 ? r.adet : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="total-row">
+              <td colSpan={showDate ? 2 : 1} style={{ textAlign:"right", fontSize:12 }}>Toplam</td>
+              <td style={{ color:"#C84FA0" }}>{fmtTL(totalToplam)}</td>
+              <td>{totalAdet}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {/* Detay listesi — banka bazında */}
+      {expanded && kkDetayList.length > 0 && (
+        <div style={{ marginTop:12, border:"1px solid rgba(200,79,160,0.2)", borderRadius:10, overflow:"hidden" }}>
+          <table className="tbl" style={{ fontSize:12 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign:"left" }}>Banka</th>
+                <th style={{ textAlign:"left" }}>Dönem</th>
+                <th>Vade</th>
+                <th>Kalan Tutar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {kkDetayList.map((d, i) => (
+                <tr key={i}>
+                  <td style={{ textAlign:"left", fontWeight:500 }}>{d.banka}</td>
+                  <td style={{ textAlign:"left", color:"var(--text-secondary)", fontSize:12 }}>
+                    {d.durum || d.hesap || "—"}
+                  </td>
+                  <td style={{ color:"var(--text-secondary)" }}>{d.vade}</td>
+                  <td style={{ color:"#C84FA0", fontWeight:700 }}>{fmtTL(d.tutar)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="total-row">
+                <td colSpan={3} style={{ textAlign:"right", fontSize:12 }}>Toplam</td>
+                <td style={{ color:"#C84FA0" }}>{fmtTL(kkDetayList.reduce((s,d)=>s+(d.tutar||0),0))}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Alarm Paneli ──────────────────────────────────────────────────────────────
+// Alarms dizisinin boş gelebilme durumuna karşı emniyet alındı
 function AlarmPanel({ alarms }) {
-  if (!alarms || alarms.length === 0) return null;
+  const safeAlarms = alarms || [];
+  if (safeAlarms.length === 0) return null;
   return (
     <div style={{
       background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.35)",
@@ -449,15 +609,16 @@ function AlarmPanel({ alarms }) {
         </span>
         <span style={{ marginLeft: "auto", fontSize: 12, background: "rgba(239,68,68,0.15)",
           color: "#EF4444", padding: "2px 10px", borderRadius: 999, fontWeight: 700 }}>
-          {alarms.length} ADET
+          {safeAlarms.length} ADET
         </span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        {alarms.map((a, i) => (
+        {safeAlarms.map((a, i) => (
           <div key={i} style={{
-            display: "flex", alignItems: "center", justifyContent: "space-between",
+            display: "flex", alignItems: "center", justifySides: "space-between",
             background: "rgba(239,68,68,0.06)", borderRadius: 8,
             padding: "9px 14px", gap: 12, flexWrap: "wrap",
+            justifyContent: "space-between"
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
               <span style={{
@@ -493,6 +654,8 @@ function AlarmPanel({ alarms }) {
 // ── Nakit Akışı Sekmesi ───────────────────────────────────────────────────────
 function NakitAkisi({ data, loading }) {
   const [view, setView] = useState("aylik");
+  // 🟢 DÜZELTME: Çökmeye sebep olan eksik 'seri' state tanımı buraya eklendi.
+  const [seri, setSeri] = useState("hepsi"); 
 
   if (loading) return (
     <div style={{ padding: "40px 0", textAlign: "center", color: "var(--text-muted)", fontSize: 14 }}>
@@ -503,14 +666,16 @@ function NakitAkisi({ data, loading }) {
   const alarms      = data?.alarms         || [];
   const rawCek      = view === "aylik" ? (data?.aylik?.cek     || []) : (data?.haftalik?.cek     || []);
   const rawSenet    = view === "aylik" ? (data?.aylik?.senet   || []) : (data?.haftalik?.senet   || []);
-  const labelKey    = view === "aylik" ? "label" : "label";  // both use "label" field
+  const labelKey    = "label"; 
   const showDate    = view === "haftalik";
 
   // Align periods
   const { cek, senet } = mergePeriods(rawCek, rawSenet, labelKey);
+  const kk = (view === "aylik" ? (data?.aylik?.kk || []) : (data?.haftalik?.kk || []));
 
-  const cekToplam   = cek.reduce((s, r)   => s + (r.toplam || 0), 0);
+  const cekToplam   = cek.reduce((s, r) => s + (r.toplam || 0), 0);
   const senetToplam = senet.reduce((s, r) => s + (r.toplam || 0), 0);
+  const kkToplam    = kk.reduce((s, r)  => s + (r.toplam || 0), 0);
   const kesinToplam = [...cek, ...senet].reduce((s, r) => s + (r.kesinlesecek || 0), 0);
   const operToplam  = [...cek, ...senet].reduce((s, r) => s + (r.operasyonel  || 0), 0);
 
@@ -567,9 +732,14 @@ function NakitAkisi({ data, loading }) {
           <div className="summary-sub">Portföyde</div>
         </div>
         <div className="summary-card">
+          <div className="summary-label">KK Bloke</div>
+          <div className="summary-value" style={{ color:"#C84FA0" }}>₺ {fmtShort(kkToplam)}</div>
+          <div className="summary-sub">{kk.reduce((s,r)=>s+(r.adet||0),0)} adet</div>
+        </div>
+        <div className="summary-card">
           <div className="summary-label">Genel Toplam</div>
-          <div className="summary-value">₺ {fmtShort(cekToplam + senetToplam)}</div>
-          <div className="summary-sub">Çek + Senet</div>
+          <div className="summary-value">₺ {fmtShort(cekToplam + senetToplam + kkToplam)}</div>
+          <div className="summary-sub">Çek + Senet + KK</div>
         </div>
       </div>
 
@@ -578,9 +748,18 @@ function NakitAkisi({ data, loading }) {
         <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 12,
           display: "flex", alignItems: "center", gap: 16 }}>
           <span>Nakit Akışı Grafiği</span>
-
+          <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
+            {['hepsi', 'kk'].map(type => (
+              <button key={type} onClick={() => setSeri(type)} style={{
+                padding: '3px 8px', borderRadius: 4, fontSize: 11, cursor: 'pointer',
+                background: seri === type ? 'var(--accent)' : 'transparent',
+                color: seri === type ? '#fff' : 'var(--text-muted)',
+                border: '1px solid var(--border)'
+              }}>{type === 'hepsi' ? 'Tümü' : 'Sadece KK'}</button>
+            ))}
+          </div>
         </div>
-        <BarChart cek={cek} senet={senet} labelKey="label" />
+        <BarChart cek={cek} senet={senet} kk={kk} labelKey="label" seri={seri} />
       </div>
 
       {/* Tables — her biri tam genişlikte, alt alta */}
@@ -591,6 +770,11 @@ function NakitAkisi({ data, loading }) {
         <div className="table-card" style={{ padding:20 }}>
           <SingleNakitTable title="TAHSİLE VERİLEN SENET" color="#378ADD" data={senet} labelKey="label" showDate={showDate} />
         </div>
+        {(kk?.length > 0) && (
+          <div className="table-card" style={{ padding:20 }}>
+            <KKNakitTable data={kk} kkDetayList={data?.kkDetayList || []} showDate={showDate} />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -662,6 +846,204 @@ function Legend({ slices, total }) {
     </div>
   );
 }
+
+
+// ── KK Bloke Detay Paneli ─────────────────────────────────────────────────────
+function KKBlokePaneli({ row, onClose }) {
+  const [mod, setMod] = useState(null); // null=seçim ekranı, 'ay', 'banka'
+
+  if (!row) return null;
+
+  const aylik   = row.kkAylik  || [];
+  const bankalar = row.details || [];
+  const fmtPara = (v) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits:2, maximumFractionDigits:2 }).format(v || 0);
+
+  const toplamAy    = aylik.reduce((s, r)    => s + (r.tutar  || 0), 0);
+  const toplamBanka = bankalar.reduce((s, r) => s + Math.abs(r.bakiye || 0), 0);
+
+  return (
+    <div style={{ position:'fixed', inset:0, zIndex:1000, background:'rgba(0,0,0,0.6)',
+      display:'flex', alignItems:'center', justifyContent:'center', padding:16 }}
+      onClick={onClose}>
+      <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)',
+        borderRadius:16, width:'100%', maxWidth:660, maxHeight:'88vh',
+        overflow:'hidden', display:'flex', flexDirection:'column' }}
+        onClick={e => e.stopPropagation()}>
+
+        {/* Header */}
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between',
+          padding:'16px 20px', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+            {mod && (
+              <button onClick={() => setMod(null)} style={{ background:'none', border:'none',
+                cursor:'pointer', color:'var(--text-muted)', fontSize:18, lineHeight:1,
+                padding:'0 4px', marginRight:2 }}>←</button>
+            )}
+            <span style={{ width:10, height:10, borderRadius:'50%', background:'#378ADD', flexShrink:0 }} />
+            <span style={{ fontWeight:700, fontSize:15, color:'var(--text-primary)' }}>
+              {mod === 'ay' ? 'Bekleyen KK Bloke — Yıl/Ay Bazında'
+               : mod === 'banka' ? 'Bekleyen KK Bloke — Banka Bazında'
+               : 'Bekleyen KK Bloke'}
+            </span>
+            {!mod && (
+              <span style={{ fontSize:12, background:'rgba(255,255,255,0.06)',
+                color:'var(--text-secondary)', padding:'2px 10px', borderRadius:999 }}>
+                ₺ {fmtPara(row.total_tl)}
+              </span>
+            )}
+          </div>
+          <button onClick={onClose} style={{ background:'none', border:'none', cursor:'pointer',
+            color:'var(--text-muted)', fontSize:20, lineHeight:1, padding:'0 4px' }}>✕</button>
+        </div>
+
+        {/* SEÇİM EKRANI */}
+        {!mod && (
+          <div style={{ padding:'32px 24px', display:'flex', flexDirection:'column', gap:16 }}>
+            <div style={{ fontSize:15, fontWeight:600, color:'var(--text-secondary)',
+              marginBottom:8 }}>İnceleme Yöntemi Seçiniz</div>
+
+            {[
+              { k:'banka', label:'Banka Bazında',  icon:'🏦',
+                sub:`${bankalar.length} banka · ₺ ${fmtPara(toplamBanka)}` },
+              { k:'ay',    label:'Yıl/Ay Bazında', icon:'📅',
+                sub:`${aylik.length} dönem · ₺ ${fmtPara(toplamAy)}` },
+            ].map(opt => (
+              <button key={opt.k} onClick={() => setMod(opt.k)} style={{
+                display:'flex', alignItems:'center', gap:16,
+                padding:'18px 20px', borderRadius:12, cursor:'pointer',
+                border:'1px solid var(--border)',
+                background:'var(--bg-row)',
+                transition:'all 0.15s', textAlign:'left',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor='#378ADD'; e.currentTarget.style.background='rgba(55,138,221,0.06)'; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.background='var(--bg-row)'; }}>
+                <div style={{ width:44, height:44, borderRadius:'50%',
+                  background:'rgba(55,138,221,0.12)', display:'flex',
+                  alignItems:'center', justifyContent:'center', fontSize:20, flexShrink:0 }}>
+                  {opt.icon}
+                </div>
+                <div>
+                  <div style={{ fontSize:15, fontWeight:600, color:'var(--text-primary)' }}>
+                    {opt.label}
+                  </div>
+                  <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:3 }}>
+                    {opt.sub}
+                  </div>
+                </div>
+                <div style={{ marginLeft:'auto', color:'var(--text-muted)', fontSize:18 }}>›</div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* AY BAZLI */}
+        {mod === 'ay' && (
+          <div style={{ overflowY:'auto', flex:1 }}>
+            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:14 }}>
+              <thead>
+                <tr style={{ background:'var(--bg-row)', borderBottom:'1px solid var(--border)', position:'sticky', top:0 }}>
+                  <th style={{ padding:'11px 20px', textAlign:'left', fontSize:11, fontWeight:700,
+                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.07em' }}>
+                    Yıl / Ay
+                  </th>
+                  <th style={{ padding:'11px 20px', textAlign:'right', fontSize:11, fontWeight:700,
+                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.07em' }}>
+                    Tutar
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {aylik.length === 0
+                  ? <tr><td colSpan={2} style={{ padding:'32px', textAlign:'center',
+                      color:'var(--text-muted)', fontSize:13 }}>Veri bulunamadı</td></tr>
+                  : aylik.map((r, i) => (
+                    <tr key={i} style={{ borderBottom:'1px solid var(--border-light)' }}
+                      onMouseEnter={e => e.currentTarget.style.background='var(--bg-row)'}
+                      onMouseLeave={e => e.currentTarget.style.background='transparent'}>
+                      <td style={{ padding:'13px 20px', fontWeight:500, color:'var(--text-primary)',
+                        fontSize:14 }}>{r.label}</td>
+                      <td style={{ padding:'13px 20px', textAlign:'right', fontWeight:700,
+                        color:'#378ADD', fontVariantNumeric:'tabular-nums', fontSize:14 }}>
+                        {fmtPara(r.tutar)} ₺
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+              <tfoot>
+                <tr style={{ background:'var(--bg-row)', borderTop:'2px solid var(--border)' }}>
+                  <td style={{ padding:'13px 20px', fontWeight:700, color:'var(--text-secondary)',
+                    textTransform:'uppercase', fontSize:12, letterSpacing:'0.06em' }}>TOPLAM</td>
+                  <td style={{ padding:'13px 20px', textAlign:'right', fontWeight:700,
+                    color:'var(--text-primary)', fontVariantNumeric:'tabular-nums', fontSize:15 }}>
+                    {fmtPara(toplamAy)} ₺
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+
+        {/* BANKA BAZLI */}
+        {mod === 'banka' && (
+          <div style={{ overflowY:'auto', flex:1 }}>
+            <table style={{ width:'100%', borderCollapse:'collapse', fontSize:14 }}>
+              <thead>
+                <tr style={{ background:'var(--bg-row)', borderBottom:'1px solid var(--border)', position:'sticky', top:0 }}>
+                  <th style={{ padding:'11px 20px', textAlign:'left', fontSize:11, fontWeight:700,
+                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.07em', width:80 }}>
+                    Banka Kodu
+                  </th>
+                  <th style={{ padding:'11px 20px', textAlign:'left', fontSize:11, fontWeight:700,
+                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.07em' }}>
+                    Banka Tanımı
+                  </th>
+                  <th style={{ padding:'11px 20px', textAlign:'right', fontSize:11, fontWeight:700,
+                    color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.07em' }}>
+                    Tutar
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {bankalar.length === 0
+                  ? <tr><td colSpan={3} style={{ padding:'32px', textAlign:'center',
+                      color:'var(--text-muted)', fontSize:13 }}>Veri bulunamadı</td></tr>
+                  : bankalar.map((d, i) => (
+                    <tr key={i} style={{ borderBottom:'1px solid var(--border-light)' }}
+                      onMouseEnter={e => e.currentTarget.style.background='var(--bg-row)'}
+                      onMouseLeave={e => e.currentTarget.style.background='transparent'}>
+                      <td style={{ padding:'13px 20px', color:'var(--text-secondary)',
+                        fontWeight:600, fontSize:13 }}>{d.alt}</td>
+                      <td style={{ padding:'13px 20px', fontWeight:500,
+                        color:'var(--text-primary)', fontSize:14 }}>{d.ad}</td>
+                      <td style={{ padding:'13px 20px', textAlign:'right', fontWeight:700,
+                        color:'#378ADD', fontVariantNumeric:'tabular-nums', fontSize:14 }}>
+                        {fmtPara(Math.abs(d.bakiye || 0))} ₺
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+              <tfoot>
+                <tr style={{ background:'var(--bg-row)', borderTop:'2px solid var(--border)' }}>
+                  <td colSpan={2} style={{ padding:'13px 20px', fontWeight:700,
+                    color:'var(--text-secondary)', textTransform:'uppercase',
+                    fontSize:12, letterSpacing:'0.06em' }}>TOPLAM</td>
+                  <td style={{ padding:'13px 20px', textAlign:'right', fontWeight:700,
+                    color:'var(--text-primary)', fontVariantNumeric:'tabular-nums', fontSize:15 }}>
+                    {fmtPara(toplamBanka)} ₺
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
 
 // ── Detail Modal ──────────────────────────────────────────────────────────────
 function DetailPanel({ row, onClose }) {
@@ -840,8 +1222,10 @@ function DataTable({ rows, loading, skeletonRows = 6, onRowClick }) {
   );
 }
 
+// Toplam satırında güvenli toplama mekanizması uygulandı
 function TotalRow({ rows }) {
-  const t = rows.reduce((a, r) => ({
+  const safeRows = rows || [];
+  const t = safeRows.reduce((a, r) => ({
     tl: a.tl + (r.total_tl||0), yerel: a.yerel + (r.yerel_tl||0),
     usd: a.usd + (r.usd||0), eur: a.eur + (r.eur||0),
   }), { tl:0, yerel:0, usd:0, eur:0 });
@@ -873,14 +1257,17 @@ function SectionHeader({ title, total, color }) {
 function SezonsalGrafik({ data2025, data2026, labelKey, seri = "hepsi" }) {
   const [hovered, setHovered] = useState(null);
 
-  const labels = data2025.map(r => r[labelKey] || r.etiket);
+  const safe2025 = data2025 || [];
+  const safe2026 = data2026 || [];
+
+  const labels = safe2025.map(r => r[labelKey] || r.etiket);
   const n      = labels.length;
   const W = 800, H = 360, PAD = { top:24, right:20, bottom:80, left:76 };
   const chartW = W - PAD.left - PAD.right;
   const chartH = H - PAD.top  - PAD.bottom;
 
   // Determine y range (includes negative for net)
-  const allVals = [...data2025, ...data2026].flatMap(r => [r.girisToplam, r.cikisToplam, r.net]);
+  const allVals = [...safe2025, ...safe2026].flatMap(r => [r.girisToplam, r.cikisToplam, r.net]);
   const maxVal  = Math.max(...allVals, 1);
   const minVal  = Math.min(...allVals, 0);
   const range   = maxVal - minVal;
@@ -916,13 +1303,11 @@ function SezonsalGrafik({ data2025, data2026, labelKey, seri = "hepsi" }) {
 
         {labels.map((lbl, i) => {
           const cx    = PAD.left + i * groupW + groupW / 2;
-          const r25   = data2025[i] || {};
-          const r26   = data2026[i] || {};
+          const r25   = safe2025[i] || {};
+          const r26   = safe2026[i] || {};
           const isHov = hovered === i;
           const barGap = 3;
 
-          // 2025: giriş (sol), çıkış (orta-sol)
-          // 2026: giriş (orta-sağ), çıkış (sağ)
           const showGiris = seri === 'hepsi' || seri === 'giris';
           const showCikis = seri === 'hepsi' || seri === 'cikis';
           const bars = [
@@ -941,15 +1326,15 @@ function SezonsalGrafik({ data2025, data2026, labelKey, seri = "hepsi" }) {
                   fill={b.color} opacity={b.opacity} rx={2} style={{ transition:'opacity 0.15s' }} />
               ))}
 
-              {/* Net lines — only visible when seri is 'net' or 'hepsi' */}
+              {/* Net lines */}
               {(seri === 'hepsi' || seri === 'net') && i > 0 && (
                 <>
                   <line
-                    x1={PAD.left + (i-1)*groupW + groupW/2} y1={yPos(data2025[i-1]?.net||0)}
+                    x1={PAD.left + (i-1)*groupW + groupW/2} y1={yPos(safe2025[i-1]?.net||0)}
                     x2={cx} y2={yPos(r25.net||0)}
                     stroke="#F59E0B" strokeWidth={2.5} opacity={0.85} strokeDasharray="5 3" />
                   <line
-                    x1={PAD.left + (i-1)*groupW + groupW/2} y1={yPos(data2026[i-1]?.net||0)}
+                    x1={PAD.left + (i-1)*groupW + groupW/2} y1={yPos(safe2026[i-1]?.net||0)}
                     x2={cx} y2={yPos(r26.net||0)}
                     stroke="#A78BFA" strokeWidth={2.5} />
                 </>
@@ -971,65 +1356,33 @@ function SezonsalGrafik({ data2025, data2026, labelKey, seri = "hepsi" }) {
               {/* Tooltip */}
               {isHov && (() => {
                 const TW = 220, TH = 144;
-                // Clip tooltip to not overflow right edge
                 const tx = Math.min(cx - TW/2, W - PAD.right - TW);
                 const txSafe = Math.max(tx, PAD.left);
                 const ty = PAD.top + 4;
                 return (
                   <g>
-                    {/* Shadow */}
-                    <rect x={txSafe+2} y={ty+2} width={TW} height={TH}
-                      fill="rgba(0,0,0,0.5)" rx={10} />
-                    {/* Box */}
-                    <rect x={txSafe} y={ty} width={TW} height={TH}
-                      fill="#1c2030" rx={10}
-                      stroke="rgba(255,255,255,0.15)" strokeWidth={1} />
-                    {/* Header */}
-                    <rect x={txSafe} y={ty} width={TW} height={28}
-                      fill="rgba(255,255,255,0.06)" rx={10} />
-                    <rect x={txSafe} y={ty+18} width={TW} height={10}
-                      fill="rgba(255,255,255,0.06)" />
-                    <text x={txSafe+TW/2} y={ty+18} textAnchor="middle"
-                      fontSize={13} fill="rgba(255,255,255,0.85)" fontWeight="700">
-                      {lbl}
-                    </text>
-                    {/* Divider */}
-                    <line x1={txSafe+12} y1={ty+30} x2={txSafe+TW-12} y2={ty+30}
-                      stroke="rgba(255,255,255,0.08)" strokeWidth={1} />
-                    {/* Rows */}
-                    <text x={txSafe+14} y={ty+48} fontSize={12} fill="#1D9E75" fontWeight="600">
-                      {'▼ Giriş 2025'}
-                    </text>
-                    <text x={txSafe+TW-14} y={ty+48} textAnchor="end" fontSize={12} fill="#1D9E75" fontWeight="700">
-                      {'₺ '+fmtShort(r25.girisToplam)}
-                    </text>
+                    <rect x={txSafe+2} y={ty+2} width={TW} height={TH} fill="rgba(0,0,0,0.5)" rx={10} />
+                    <rect x={txSafe} y={ty} width={TW} height={TH} fill="#1c2030" rx={10} stroke="rgba(255,255,255,0.15)" strokeWidth={1} />
+                    <rect x={txSafe} y={ty} width={TW} height={28} fill="rgba(255,255,255,0.06)" rx={10} />
+                    <rect x={txSafe} y={ty+18} width={TW} height={10} fill="rgba(255,255,255,0.06)" />
+                    <text x={txSafe+TW/2} y={ty+18} textAnchor="middle" fontSize={13} fill="rgba(255,255,255,0.85)" fontWeight="700">{lbl}</text>
+                    <line x1={txSafe+12} y1={ty+30} x2={txSafe+TW-12} y2={ty+30} stroke="rgba(255,255,255,0.08)" strokeWidth={1} />
+                    
+                    <text x={txSafe+14} y={ty+48} fontSize={12} fill="#1D9E75" fontWeight="600">{'▼ Giriş 2025'}</text>
+                    <text x={txSafe+TW-14} y={ty+48} textAnchor="end" fontSize={12} fill="#1D9E75" fontWeight="700">{'₺ '+fmtShort(r25.girisToplam)}</text>
 
-                    <text x={txSafe+14} y={ty+66} fontSize={12} fill="#4ade80" fontWeight="600">
-                      {'▼ Giriş 2026'}
-                    </text>
-                    <text x={txSafe+TW-14} y={ty+66} textAnchor="end" fontSize={12} fill="#4ade80" fontWeight="700">
-                      {'₺ '+fmtShort(r26.girisToplam)}
-                    </text>
+                    <text x={txSafe+14} y={ty+66} fontSize={12} fill="#4ade80" fontWeight="600">{'▼ Giriş 2026'}</text>
+                    <text x={txSafe+TW-14} y={ty+66} textAnchor="end" fontSize={12} fill="#4ade80" fontWeight="700">{'₺ '+fmtShort(r26.girisToplam)}</text>
 
-                    <line x1={txSafe+12} y1={ty+76} x2={txSafe+TW-12} y2={ty+76}
-                      stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
+                    <line x1={txSafe+12} y1={ty+76} x2={txSafe+TW-12} y2={ty+76} stroke="rgba(255,255,255,0.06)" strokeWidth={1} />
 
-                    <text x={txSafe+14} y={ty+94} fontSize={12} fill="#F59E0B" fontWeight="600">
-                      {'— Net 2025'}
-                    </text>
-                    <text x={txSafe+TW-14} y={ty+94} textAnchor="end" fontSize={12} fill="#F59E0B" fontWeight="700">
-                      {'₺ '+fmtShort(r25.net)}
-                    </text>
+                    <text x={txSafe+14} y={ty+94} fontSize={12} fill="#F59E0B" fontWeight="600">{'— Net 2025'}</text>
+                    <text x={txSafe+TW-14} y={ty+94} textAnchor="end" fontSize={12} fill="#F59E0B" fontWeight="700">{'₺ '+fmtShort(r25.net)}</text>
 
-                    <text x={txSafe+14} y={ty+112} fontSize={12} fill="#A78BFA" fontWeight="600">
-                      {'— Net 2026'}
-                    </text>
-                    <text x={txSafe+TW-14} y={ty+112} textAnchor="end" fontSize={12} fill="#A78BFA" fontWeight="700">
-                      {'₺ '+fmtShort(r26.net)}
-                    </text>
+                    <text x={txSafe+14} y={ty+112} fontSize={12} fill="#A78BFA" fontWeight="600">{'— Net 2026'}</text>
+                    <text x={txSafe+TW-14} y={ty+112} textAnchor="end" fontSize={12} fill="#A78BFA" fontWeight="700">{'₺ '+fmtShort(r26.net)}</text>
 
-                    <line x1={txSafe+12} y1={ty+120} x2={txSafe+TW-12} y2={ty+120}
-                      stroke="rgba(255,255,255,0.08)" strokeWidth={1} />
+                    <line x1={txSafe+12} y1={ty+120} x2={txSafe+TW-12} y2={ty+120} stroke="rgba(255,255,255,0.08)" strokeWidth={1} />
                     <text x={txSafe+14} y={ty+136} fontSize={11} fill="rgba(255,255,255,0.4)" fontWeight="500">
                       {'Çıkış 2025: ₺'+fmtShort(r25.cikisToplam)+'  |  2026: ₺'+fmtShort(r26.cikisToplam)}
                     </text>
@@ -1058,21 +1411,17 @@ function SezonsalSekmesi({ data, loading }) {
   const d26 = data?.[granularity]?.['2026'] || [];
   const labelKey = 'etiket';
 
-  // Özet kartlar
   const sum = (arr, field) => arr.reduce((s,r) => s + (r[field]||0), 0);
   const yilOzet = (arr) => ({
     girisToplam:   sum(arr,'girisToplam'),
     cikisToplam:   sum(arr,'cikisToplam'),
     net:           sum(arr,'net'),
-    // Support both field naming conventions (CLHAREKET: cekGiris, mock: girisCek)
-    cekSenetGiris: sum(arr,'cekGiris') + sum(arr,'senetGiris') +
-                   sum(arr,'girisCek') + sum(arr,'girisSenet'),
+    cekSenetGiris: sum(arr,'cekGiris') + sum(arr,'senetGiris') + sum(arr,'girisCek') + sum(arr,'girisSenet'),
     kkHavaleGiris: sum(arr,'kkGiris')  + sum(arr,'havaleGiris') + sum(arr,'nakitGiris'),
   });
   const ozet25 = yilOzet(d25);
   const ozet26 = yilOzet(d26);
 
-  // Büyüme oranı
   const buyume = (v26, v25) => v25 === 0 ? null : ((v26 - v25) / Math.abs(v25) * 100).toFixed(1);
   const buyumeRenk = (v) => v === null ? 'var(--text-muted)' : parseFloat(v) >= 0 ? '#1D9E75' : '#E24B4A';
 
@@ -1082,7 +1431,7 @@ function SezonsalSekmesi({ data, loading }) {
       <div style={{ display:'flex', gap:12, marginBottom:20, flexWrap:'wrap', alignItems:'center' }}>
         <div style={{ display:'flex', gap:4 }}>
           {[{k:'aylik',label:'Aylık'},{k:'ceyreklik',label:'Çeyreklik'}].map(t => (
-            <button key={t.k} onClick={() => setGranularity(t.k)} style={{
+            <button key={t.k} className={`tab-btn ${granularity===t.k?"active":""}`} onClick={() => setGranularity(t.k)} style={{
               padding:'7px 16px', borderRadius:8, border:'1px solid var(--border)',
               background: granularity===t.k ? 'var(--accent)' : 'var(--bg-card)',
               color: granularity===t.k ? '#fff' : 'var(--text-secondary)',
@@ -1108,7 +1457,7 @@ function SezonsalSekmesi({ data, loading }) {
         </div>
       </div>
 
-      {/* Özet kartlar — yıl karşılaştırması */}
+      {/* Özet kartlar */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:10, marginBottom:20 }}>
         {[
           { label:'Tahsilat Girişi',   f:'girisToplam', icon:'↓' },
@@ -1172,7 +1521,6 @@ function SezonsalSekmesi({ data, loading }) {
 
       {/* Detay tablosu */}
       <div className="table-card">
-        {/* Scroll hint */}
         <div style={{ padding:'10px 16px 0', fontSize:11, color:'var(--text-muted)', display:'flex', alignItems:'center', gap:4 }}>
           <span>← →</span><span>Yatay kaydırın</span>
         </div>
@@ -1253,12 +1601,163 @@ function SezonsalSekmesi({ data, loading }) {
             </tfoot>
           </table>
         </div>
-        {/* 2026 veri notu */}
         <div style={{ padding:'10px 16px', fontSize:11, color:'var(--text-muted)', borderTop:'1px solid var(--border)', display:'flex', alignItems:'center', gap:6 }}>
           <span style={{ width:8, height:8, borderRadius:'50%', background:'rgba(255,255,255,0.2)', display:'inline-block', flexShrink:0 }} />
           Soluk satırlar: 2026 verisi henüz mevcut değil (gelecek aylar)
         </div>
       </div>
+    </div>
+  );
+}
+
+// ── AITahminSekmesi ───────────────────────────────────────────────────────────
+function AITahminSekmesi({ data, loading, onFetch }) {
+  const barMax = data
+    ? Math.max(...data.tahmin.flatMap(t => [t.giris, t.cikis]))
+    : 1;
+
+  return (
+    <div className="section">
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+        <h2 style={{ margin:0, fontSize:16, fontWeight:700 }}>🤖 LSTM Nakit Akışı Tahmini</h2>
+        <button
+          onClick={onFetch}
+          disabled={loading}
+          style={{
+            background:"#378ADD", color:"#fff", border:"none", borderRadius:8,
+            padding:"8px 18px", fontWeight:700, cursor: loading ? "wait" : "pointer",
+            opacity: loading ? 0.7 : 1,
+          }}
+        >
+          {loading ? "Hesaplanıyor…" : data ? "Yenile" : "Tahmini Çalıştır"}
+        </button>
+      </div>
+
+      {!data && !loading && (
+        <div style={{ textAlign:"center", padding:48, color:"#888", fontSize:14 }}>
+          LSTM modeli 17 aylık geçmiş veriyi kullanarak gelecek 3 ay için nakit giriş/çıkış tahmini üretir.
+          <br /><br />
+          <span style={{ fontSize:12 }}>Tahmini başlatmak için butona tıklayın.</span>
+        </div>
+      )}
+
+      {loading && (
+        <div style={{ textAlign:"center", padding:48, color:"#888", fontSize:14 }}>
+          <div style={{ fontSize:32, marginBottom:12 }}>⏳</div>
+          LSTM modeli eğitiliyor, lütfen bekleyin…
+        </div>
+      )}
+
+      {data && !loading && (
+        <>
+          {/* Model bilgisi */}
+          <div style={{
+            display:"flex", gap:12, flexWrap:"wrap", marginBottom:16,
+          }}>
+            {[
+              ["Yöntem",     data.model_bilgisi?.yontem      ?? "—"],
+              ["Eğitim Ayı", data.model_bilgisi?.veri_ayi    ?? "—"],
+              ["Epoch",      data.model_bilgisi?.epochs      ?? "—"],
+              ["Loss",       typeof data.model_bilgisi?.loss === "number"
+                               ? data.model_bilgisi.loss.toFixed(4) : "—"],
+              ["Kaynak",     data.veri_kaynak === "mock" ? "Demo Veri" : "Canlı API"],
+            ].map(([k,v]) => (
+              <div key={k} style={{
+                background:"var(--card-bg)", border:"1px solid var(--border)",
+                borderRadius:10, padding:"8px 16px", minWidth:110, textAlign:"center",
+              }}>
+                <div style={{ fontSize:10, color:"#888", marginBottom:2 }}>{k}</div>
+                <div style={{ fontWeight:700, fontSize:14 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Uyarılar */}
+          {data.uyarilar?.length > 0 && (
+            <div style={{
+              background:"#FFF3CD", border:"1px solid #FFCC00",
+              borderRadius:8, padding:"10px 14px", marginBottom:14, fontSize:13,
+            }}>
+              ⚠️ {data.uyarilar.join(" | ")}
+            </div>
+          )}
+
+          {/* Tahmin kartları + bar chart */}
+          <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:20 }}>
+            {data.tahmin.map((t, i) => (
+              <div key={i} style={{
+                flex:"1 1 200px", background:"var(--card-bg)",
+                border:"1px solid var(--border)", borderRadius:12,
+                padding:"14px 18px",
+              }}>
+                <div style={{ fontWeight:700, marginBottom:8, fontSize:15 }}>{t.ay_label}</div>
+
+                {/* Giriş bar */}
+                <div style={{ marginBottom:6 }}>
+                  <div style={{ fontSize:11, color:"#1D9E75", marginBottom:2, fontWeight:600 }}>
+                    Giriş: ₺{fmtShort(t.giris)}
+                  </div>
+                  <div style={{ background:"#e8e8e8", borderRadius:4, height:10 }}>
+                    <div style={{
+                      width:`${Math.round((t.giris / barMax) * 100)}%`,
+                      background:"#1D9E75", height:10, borderRadius:4,
+                    }} />
+                  </div>
+                </div>
+
+                {/* Çıkış bar */}
+                <div style={{ marginBottom:8 }}>
+                  <div style={{ fontSize:11, color:"#E24B4A", marginBottom:2, fontWeight:600 }}>
+                    Çıkış: ₺{fmtShort(t.cikis)}
+                  </div>
+                  <div style={{ background:"#e8e8e8", borderRadius:4, height:10 }}>
+                    <div style={{
+                      width:`${Math.round((t.cikis / barMax) * 100)}%`,
+                      background:"#E24B4A", height:10, borderRadius:4,
+                    }} />
+                  </div>
+                </div>
+
+                {/* Net */}
+                <div style={{
+                  borderTop:"1px solid var(--border)", paddingTop:8,
+                  fontWeight:700, fontSize:15,
+                  color: t.net >= 0 ? "#1D9E75" : "#E24B4A",
+                }}>
+                  Net: {t.net >= 0 ? "+" : ""}₺{fmtShort(t.net)}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tablo */}
+          <table className="tbl" style={{ width:"100%", borderCollapse:"collapse" }}>
+            <thead>
+              <tr style={{ background:"var(--border)" }}>
+                {["Ay","Tahmini Giriş","Tahmini Çıkış","Net Nakit"].map(h => (
+                  <th key={h} style={{ padding:"8px 12px", textAlign:h==="Ay"?"left":"right", fontSize:12 }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.tahmin.map((t, i) => (
+                <tr key={i} style={{ borderBottom:"1px solid var(--border)" }}>
+                  <td style={{ padding:"8px 12px", fontWeight:600 }}>{t.ay_label}</td>
+                  <td style={{ padding:"8px 12px", textAlign:"right", color:"#1D9E75" }}>₺ {fmtTL(t.giris)}</td>
+                  <td style={{ padding:"8px 12px", textAlign:"right", color:"#E24B4A" }}>₺ {fmtTL(t.cikis)}</td>
+                  <td style={{ padding:"8px 12px", textAlign:"right", fontWeight:700, color: t.net>=0?"#1D9E75":"#E24B4A" }}>
+                    {t.net>=0?"+":""}₺ {fmtTL(t.net)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <p style={{ fontSize:11, color:"#888", marginTop:10 }}>
+            * Tahminler LSTM sinir ağı modeli ile üretilmiştir. Gerçek değerler piyasa koşullarına göre farklılık gösterebilir.
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -1270,12 +1769,15 @@ export default function App() {
   const [borcRows,    setBorcRows]    = useState([]);
   const [nakitData,   setNakitData]   = useState(MOCK_NAKIT);
   const [sezonsalData,setSezonsalData] = useState(MOCK_SEZONSAL);
+  const [aiData,      setAiData]      = useState(null);
+  const [loadingAI,   setLoadingAI]   = useState(false);
   const [loadingS,    setLoadingS]    = useState(true);
   const [loadingA,    setLoadingA]    = useState(true);
   const [loadingB,    setLoadingB]    = useState(true);
   const [loadingN,    setLoadingN]    = useState(true);
   const [timestamp,   setTimestamp]   = useState(null);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [kkBlokeRow, setKkBlokeRow]   = useState(null);
   const [isMock,      setIsMock]      = useState(false);
   const [error,       setError]       = useState(null);
 
@@ -1290,12 +1792,12 @@ export default function App() {
       ]);
       if (!rA.ok || !rB.ok || !rN.ok || !rS.ok) throw new Error(`HTTP ${rA.status}/${rB.status}/${rN.status}/${rS.status}`);
       const [dA, dB, dN, dS] = await Promise.all([rA.json(), rB.json(), rN.json(), rS.json()]);
-      // Enrich müşteri çekleri/senetleri details with valor from nakit endpoint
+      
       const detayList = dN.detayList || [];
       const cekDetails   = detayList.filter(d => d.tur === 'ÇEK');
       const senetDetails = detayList.filter(d => d.tur === 'SENET');
 
-      const enriched = dA.rows.map(row => {
+      const enriched = (dA.rows || []).map(row => {
         if (row.key === 'musteriCekleri') {
           return { ...row, details: cekDetails.map(d => ({
             ad: d.borclu, alt: `Seri: ${d.seri}`, bakiye: d.tutar,
@@ -1308,11 +1810,14 @@ export default function App() {
             vade: d.vade, valor: d.valor, tur: d.tur,
           }))};
         }
+        if (row.key === 'bekleyenKK' && dA.kkAylik) {
+          return { ...row, kkAylik: dA.kkAylik };
+        }
         return row;
       });
 
       setAlacakRows(enriched);
-      setBorcRows(dB.rows);
+      setBorcRows(dB.rows || []);
       setNakitData(dN);
       setSezonsalData(dS);
       setTimestamp(dA.timestamp);
@@ -1333,10 +1838,12 @@ export default function App() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const alacakTotals = alacakRows.reduce(
-    (a, r) => ({ tl: a.tl+(r.total_tl||0), usd: a.usd+(r.usd||0), eur: a.eur+(r.eur||0) }),
-    { tl:0, usd:0, eur:0 }
-  );
+  const alacakTotals = alacakRows
+    .filter(r => r.group !== 'odeme')
+    .reduce(
+      (a, r) => ({ tl: a.tl+(r.total_tl||0), usd: a.usd+(r.usd||0), eur: a.eur+(r.eur||0) }),
+      { tl:0, usd:0, eur:0 }
+    );
   const nakitTL   = alacakRows.filter(r => r.group === "nakit").reduce((s,r) => s+(r.total_tl||0), 0);
   const alacakTL  = alacakRows.filter(r => r.group !== "nakit" && r.group !== "odeme").reduce((s,r) => s+(r.total_tl||0), 0);
   const borcTotal  = borcRows.reduce((s,r) => s+(r.total_tl||0), 0);
@@ -1350,6 +1857,7 @@ export default function App() {
     { k: "finansal", label: "💰 Finansal Durum" },
     { k: "nakit",    label: "📈 Nakit Akışı"    },
     { k: "sezonsal", label: "📅 Sezonsal Analiz" },
+    { k: "ai",       label: "🤖 AI Tahmin"       },
   ];
 
   return (
@@ -1395,7 +1903,7 @@ export default function App() {
         .tbl tbody td:first-child { text-align:left; }
         .tbl tfoot tr { background:var(--bg-row); border-top:1px solid var(--border); }
         .tbl tfoot td { padding:11px 16px; font-weight:700; font-size:13px; text-align:right; }
-        .tbl tfoot td:first-child { text-align:right; color:var(--text-muted); font-size:12px; text-transform:uppercase; }
+        .tbl tfoot td:first-child { text-align:right; color:var(--text-muted); font-size:12px; text-transform:uppercase; letter-spacing:0.06em; }
         .row-label-cell { display:flex; align-items:center; gap:10px; }
         .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
         .row-name { font-size:14px; font-weight:500; }
@@ -1471,14 +1979,30 @@ export default function App() {
                 <div className="summary-value" style={{ color: alacakTotals.tl-borcTotal>=0 ? "var(--accent)" : "var(--red)" }}>
                   ₺ {fmtShort(alacakTotals.tl - borcTotal)}
                 </div>
-                <div className="summary-sub">Varlık − Borç</div>
+                <div className="summary-sub">Varlık (KK hariç) − Borç</div>
               </div>
             </div>
 
             <div className="section">
               <SectionHeader title="Varlıklar & Alacaklar" total={alacakTotals.tl} color="#1D9E75" />
               <div className="table-card">
-                <DataTable rows={alacakRows} loading={loadingA} skeletonRows={7} onRowClick={setSelectedRow} />
+                {!loadingA && alacakTotals.tl > 0 && (() => {
+                  const alacakSlices = alacakRows
+                    .filter(r => r.group !== 'odeme' && (r.total_tl || 0) > 0)
+                    .map(r => ({
+                      label: r.label,
+                      value: r.total_tl || 0,
+                      color: r.color || GROUP_COLORS[r.group] || '#888',
+                    }));
+                  return (
+                    <div className="borc-chart-row">
+                      <DonutChart slices={alacakSlices} size={200} thickness={46} />
+                      <Legend slices={alacakSlices} total={alacakTotals.tl} />
+                    </div>
+                  );
+                })()}
+                <DataTable rows={alacakRows} loading={loadingA} skeletonRows={7}
+                  onRowClick={row => row.key === 'bekleyenKK' ? setKkBlokeRow(row) : setSelectedRow(row)} />
                 {!loadingA && <table className="tbl"><tbody><TotalRow rows={alacakRows} /></tbody></table>}
               </div>
               <p className="footer">Ayrıntılar için satırlara dokunun…</p>
@@ -1510,9 +2034,37 @@ export default function App() {
         {activeTab === "sezonsal" && (
           <SezonsalSekmesi data={sezonsalData} loading={loadingS} />
         )}
+
+        {activeTab === "ai" && (
+          <AITahminSekmesi
+            data={aiData}
+            loading={loadingAI}
+            onFetch={() => {
+              setLoadingAI(true);
+              fetch(`${API_BASE}/api/ai-tahmin?n=3`)
+                .then(r => r.json())
+                .then(d => { setAiData(d); setLoadingAI(false); })
+                .catch(() => {
+                  // Fallback: mock tahmin verisi
+                  setAiData({
+                    tahmin: [
+                      { ay_label:"Haziran 2026", giris:12911927, cikis:10855967, net:2055960 },
+                      { ay_label:"Temmuz 2026",  giris:13128188, cikis:11026342, net:2101846 },
+                      { ay_label:"Ağustos 2026", giris:13085216, cikis:10992268, net:2092948 },
+                    ],
+                    model_bilgisi:{ yontem:"LSTM", lookback:3, veri_ayi:17, epochs:50, loss:0.0843 },
+                    uyarilar:[],
+                    veri_kaynak:"mock",
+                  });
+                  setLoadingAI(false);
+                });
+            }}
+          />
+        )}
       </div>
 
       <DetailPanel key={selectedRow?.key || ""} row={selectedRow} onClose={() => setSelectedRow(null)} />
+      <KKBlokePaneli key={kkBlokeRow?.key || "kk"} row={kkBlokeRow} onClose={() => setKkBlokeRow(null)} />
     </>
   );
 }
